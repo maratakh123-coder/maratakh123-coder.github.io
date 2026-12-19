@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Моя редакция · Возврат из VK ID</title>
+<style>body{background:#edf3f7;color:#18324b;font:18px/1.55 system-ui;margin:0}main{max-width:29em;margin:12vh auto;padding:2em;background:white;border-radius:20px}small{color:#24619b}h1{font-size:1.55em}button{background:#155cac;color:white;border:0;border-radius:10px;padding:.9em;font:inherit;cursor:pointer}</style>
+<main><small>Моя редакция</small><h1 id="title">Страница возврата из VK ID</h1>
+<p id="info">Вход запускается из приложения на вашем компьютере. Эту вкладку можно закрыть.</p>
+<button hidden>Скопировать ответ для приложения</button></main>
+<script>
+const params=new URLSearchParams(location.search);
+history.replaceState(null,'',location.pathname);
+const title=document.querySelector('h1'), info=document.querySelector('p'), button=document.querySelector('button');
+if(params.has('error')){
+ title.textContent='Вход не завершён';
+ info.textContent='Закройте эту вкладку и повторите вход из приложения.';
+}else if(params.get('code') && params.get('state')){
+ title.textContent='Ответ VK ID получен';
+ info.textContent='Если вы сами начали вход, скопируйте ответ и вставьте его только в окно «Моя редакция» на своём компьютере. Не отправляйте его в чат.';
+ button.hidden=false;
+ button.onclick=async()=>{
+ try{
+ await navigator.clipboard.writeText(JSON.stringify({code:params.get('code'),state:params.get('state'),device_id:params.get('device_id')}));
+ button.hidden=true;info.textContent='Ответ скопирован. Вставьте его в приложение и очистите буфер обмена.';
+ }catch{info.textContent='Копирование недоступно. Повторите вход в браузере с поддержкой буфера обмена.'}
+ };
+}
+</script></html>
